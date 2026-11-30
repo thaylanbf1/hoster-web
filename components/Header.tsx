@@ -1,10 +1,13 @@
+import Link from 'next/link'
+import { Plus } from 'lucide-react'
 import { User } from '@/types/Index'
-import Image from 'next/image'
+import UserMenu from '@/components/UserMenu'
 
 interface HeaderProps {
   isLoggedIn: boolean
   user?: User
-  onLogin: () => void
+  onLogin?: () => void
+  onCreateSite?: () => void
 }
 
 const Header = ({ isLoggedIn, user, onLogin }: HeaderProps) => {
@@ -12,11 +15,11 @@ const Header = ({ isLoggedIn, user, onLogin }: HeaderProps) => {
     <header className="bg-white shadow-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
 
-        <div className="flex items-center gap-2">
+        <Link href={isLoggedIn ? '/user' : '/'} className="flex items-center gap-2">
           <h1 className="text-2xl font-bold text-gray-800">
             Hoster<span className="text-black">Web</span>
           </h1>
-        </div>
+        </Link>
 
         {!isLoggedIn ? (
           <button
@@ -29,21 +32,15 @@ const Header = ({ isLoggedIn, user, onLogin }: HeaderProps) => {
             Login com GitHub
           </button>
         ) : (
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-600">
-              Olá, <span className="font-medium">{user?.login}</span>
-            </span>
-            {user?.avatar_url ? (
-              <Image
-                src={user.avatar_url}
-                alt={user.name ?? user.login}
-                width={36}
-                height={36}
-                className="rounded-full"
-              />
-            ) : (
-              <div className="w-9 h-9 bg-linear-to-r from-gray-700 to-gray-400 rounded-full" />
-            )}
+          <div className="flex items-center gap-4">
+            <Link
+              href="/user/new"
+              className="hidden sm:flex items-center gap-1.5 bg-gray-900 text-white px-3 py-2 rounded-lg text-sm hover:bg-gray-700 transition"
+            >
+              <Plus className="w-4 h-4" />
+              Criar site
+            </Link>
+            {user && <UserMenu user={user} />}
           </div>
         )}
 

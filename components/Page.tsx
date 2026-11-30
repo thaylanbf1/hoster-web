@@ -29,7 +29,7 @@ const Page = ({ onLogin }: PageProps) => {
         <FeatureCard
           icon={Code}
           title="Editor usando sua IDE"
-          description="Edite HTML, CSS e JavaScript na sua IDE e tenha seu site arualizado automaticamente"
+          description="Edite HTML, CSS e JavaScript na sua IDE e tenha seu site atualizado automaticamente"
           color="red"
         />
         <FeatureCard
