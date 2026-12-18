@@ -5,10 +5,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ExternalLink, LogOut, Plus } from 'lucide-react'
+import { useAuth } from '@/lib/auth/auth-store'
 import { User } from '@/types/Index'
 
 const UserMenu = ({ user }: { user: User }) => {
   const router = useRouter()
+  const { logout } = useAuth()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -29,7 +31,7 @@ const UserMenu = ({ user }: { user: User }) => {
   }, [open])
 
   const handleLogout = () => {
-    // TODO: signOut() do next-auth
+    logout()
     router.push('/')
   }
 
@@ -66,7 +68,7 @@ const UserMenu = ({ user }: { user: User }) => {
           className="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg"
         >
           <div className="border-b border-gray-100 px-4 py-3">
-            <p className="text-sm font-semibold text-gray-800">{user.name}</p>
+            <p className="text-sm font-semibold text-gray-800">{user.name ?? user.login}</p>
             <p className="text-xs text-gray-400">@{user.login}</p>
           </div>
           <a

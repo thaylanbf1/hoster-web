@@ -1,10 +1,15 @@
 'use client'
 
+import { Suspense } from 'react'
 import Link from 'next/link'
-import { notFound, useParams, usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 import { RepoDetailSkeleton } from '@/components/Skeletons'
-import { useRepos } from '@/lib/repos-store'
+import RepoNotFound from '@/components/RepoNotFound'
+import { GitHubError } from '@/lib/github/client'
+import { errorMessage } from '@/lib/github/errors'
+import { siteHref, usePages, useRepo } from '@/lib/queries'
+import { useSiteName } from '@/lib/use-site-name'
 
 const statusConfig = {
   built: { label: 'Online', classes: 'bg-green-100 text-green-700' },
@@ -12,28 +17,37 @@ const statusConfig = {
   errored: { label: 'Erro no deploy', classes: 'bg-red-100 text-red-700' },
 }
 
-export default function RepoLayout({ children }: { children: React.ReactNode }) {
-  const { repo: repoName } = useParams<{ repo: string }>()
-  const pathname = usePathname()
-  const { loading, getRepo } = useRepos()
+const Skeleton = () => (
+  <div className="max-w-3xl mx-auto px-4 py-8">
+    <RepoDetailSkeleton />
+  </div>
+)
 
-  if (loading) {
+function RepoLayoutInner({ children }: { children: React.ReactNode }) {
+  const name = useSiteName()
+  const pathname = usePathname()
+  const repoQuery = useRepo(name)
+  const pagesQuery = usePages(name, !!repoQuery.data?.has_pages)
+
+  if (!name) return <RepoNotFound />
+  if (repoQuery.isPending) return <Skeleton />
+  if (repoQuery.isError) {
+    if (repoQuery.error instanceof GitHubError && repoQuery.error.status === 404) return <RepoNotFound />
     return (
-      <div className="max-w-3xl mx-auto px-4 py-8">
-        <RepoDetailSkeleton />
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center text-sm text-red-600">
+        {errorMessage(repoQuery.error)}
       </div>
     )
   }
 
-  const repo = getRepo(repoName)
-  if (!repo) notFound()
-
-  const status = repo.pagesEnabled ? statusConfig[repo.pagesStatus ?? 'built'] : null
-  const base = `/user/${repo.name}`
+  const repo = repoQuery.data
+  const pages = pagesQuery.data
+  const status = pages ? statusConfig[pages.status ?? 'building'] : null
   const tabs = [
-    { href: base, label: 'Visão geral' },
-    { href: `${base}/settings`, label: 'Configurações' },
+    { href: siteHref(repo.name), match: '/user/site', label: 'Visão geral' },
+    { href: siteHref(repo.name, 'settings'), match: '/user/site/settings', label: 'Configurações' },
   ]
+  const current = pathname.replace(/\/$/, '')
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-4">
@@ -53,7 +67,7 @@ export default function RepoLayout({ children }: { children: React.ReactNode }) 
 
       <nav className="flex gap-1 border-b border-gray-200">
         {tabs.map((t) => {
-          const active = pathname === t.href
+          const active = current === t.match
           return (
             <Link
               key={t.href}
@@ -73,5 +87,13 @@ export default function RepoLayout({ children }: { children: React.ReactNode }) 
 
       {children}
     </div>
+  )
+}
+
+export default function RepoLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <RepoLayoutInner>{children}</RepoLayoutInner>
+    </Suspense>
   )
 }

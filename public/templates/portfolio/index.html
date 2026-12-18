@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{SITE_NAME}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <h1>Olá, eu sou @{{LOGIN}}</h1>
+    <p>{{DESCRIPTION}}</p>
+    <nav>
+      <a href="#projetos">Projetos</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="projetos">
+      <h2>Projetos</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Projeto um</h3>
+          <p>Uma breve descrição do que você construiu.</p>
+        </article>
+        <article class="card">
+          <h3>Projeto dois</h3>
+          <p>Outra descrição curta e objetiva.</p>
+        </article>
+        <article class="card">
+          <h3>Projeto três</h3>
+          <p>Mostre aqui algo de que você se orgulha.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contato">
+      <h2>Contato</h2>
+      <p><a href="https://github.com/{{LOGIN}}">github.com/{{LOGIN}}</a></p>
+    </section>
+  </main>
+
+  <footer>Publicado com GitHub Pages</footer>
+</body>
+</html>
